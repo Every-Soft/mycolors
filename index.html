@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>myColors – Color Palettes</title>
+<meta name="description" content="A free little color palette generator. Lock colors, copy HEX, RGB and CSS variables. No account, works offline, your data stays in your browser.">
+<style>
+  :root{
+    --bg:#101820; --card:#182635; --card2:#1f3348; --text:#f2f5f7; --muted:#9fb3c8;
+    --orange:#f59e0b; --teal:#14b8a6; --border:#2b435c; --danger:#ef4444;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 20px;max-width:980px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--orange),var(--teal));display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#101820}
+  h1{font-size:24px;margin:0}
+  .tagline{color:var(--muted);font-size:14px;margin:2px 0 0}
+  select,input[type=text]{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:15px}
+  main{max-width:980px;margin:0 auto;padding:0 20px 32px;display:grid;gap:16px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px}
+  button{cursor:pointer;border:1px solid var(--border);background:var(--card2);color:var(--text);border-radius:10px;padding:10px 18px;font-size:16px}
+  button:hover{filter:brightness(1.15)}
+  button.primary{background:var(--teal);color:#06231f;font-weight:800;border-color:var(--teal);font-size:18px;padding:12px 30px}
+  button.danger{color:var(--danger)}
+  .palette{display:grid;grid-template-columns:repeat(5,1fr);border-radius:14px;overflow:hidden;border:1px solid var(--border)}
+  .swatch{min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 6px;gap:10px;transition:background .25s}
+  .swatch .lock{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.35);border-radius:999px;width:42px;height:42px;padding:0;font-size:19px;line-height:1;color:inherit}
+  .swatch.locked .lock{background:var(--orange);color:#101820;border-color:var(--orange)}
+  .codes{display:grid;gap:6px;justify-items:center;width:100%}
+  .code{background:transparent;border:0;color:inherit;font-family:ui-monospace,Consolas,monospace;font-size:15px;font-weight:700;padding:4px 6px;border-radius:6px;word-break:break-all}
+  .code.rgb{font-size:12px;font-weight:400;opacity:.9}
+  .code:hover{background:rgba(0,0,0,.18);filter:none}
+  input[type=color]{width:42px;height:32px;border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:2px;background:rgba(0,0,0,.18);cursor:pointer}
+  .controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;align-items:center}
+  .hint{text-align:center;color:var(--muted);font-size:14px;margin:12px 0 0}
+  .msg{min-height:20px;text-align:center;color:var(--teal);font-size:14px;margin:8px 0 0}
+  h2{font-size:17px;margin:0 0 12px}
+  .save-row{display:flex;gap:10px;flex-wrap:wrap}
+  .save-row input{flex:1;min-width:180px}
+  ul.saved{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+  ul.saved li{display:flex;align-items:center;gap:12px;background:var(--card2);border-radius:10px;padding:10px 12px;flex-wrap:wrap}
+  .strip{display:flex;border-radius:6px;overflow:hidden;border:1px solid var(--border)}
+  .strip span{width:28px;height:28px;display:block}
+  .saved .name{flex:1;min-width:120px}
+  .saved .name small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .saved button{padding:7px 14px;font-size:14px}
+  .empty{color:var(--muted);font-size:14px}
+  .data-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  footer{max-width:980px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:14px;text-align:center;display:grid;gap:8px}
+  footer a{color:var(--orange)}
+  @media (max-width:640px){
+    .palette{grid-template-columns:1fr}
+    .swatch{min-height:92px;flex-direction:row;padding:10px 14px}
+    .codes{justify-items:start;width:auto}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">C</div>
+    <div>
+      <h1>myColors</h1>
+      <p class="tagline" data-i18n="tagline">Color Palettes – five colors that get along.</p>
+    </div>
+  </div>
+  <select id="lang" aria-label="Language">
+    <option value="en">English</option>
+    <option value="de">Deutsch</option>
+    <option value="es">Español</option>
+    <option value="fr">Français</option>
+    <option value="it">Italiano</option>
+    <option value="zh">中文</option>
+    <option value="hi">हिन्दी</option>
+    <option value="ru">Русский</option>
+  </select>
+</header>
+
+<main>
+  <section class="card">
+    <div class="palette" id="palette"></div>
+    <div class="controls">
+      <button id="generateBtn" class="primary" data-i18n="generate">New palette</button>
+      <button id="cssBtn" data-i18n="copyCss">Copy as CSS variables</button>
+    </div>
+    <p class="hint" data-i18n="hint">Press Space for a new palette. Lock colors you like, click HEX or RGB to copy.</p>
+    <p class="msg" id="msg"></p>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="saved">Saved palettes</h2>
+    <div class="save-row">
+      <input type="text" id="paletteName" maxlength="60" data-i18n-placeholder="namePlaceholder" placeholder="Palette name (optional)">
+      <button id="saveBtn" data-i18n="save">Save palette</button>
+    </div>
+    <ul class="saved" id="savedList"></ul>
+    <p class="empty" id="savedEmpty" data-i18n="noSaved">No saved palettes yet.</p>
+    <div class="data-row">
+      <button id="exportBtn" data-i18n="export">Export (JSON)</button>
+      <button id="importBtn" data-i18n="import">Import (JSON)</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div><span data-i18n="free">Free little tool by Every-Soft. No account, works offline, your data stays in your browser.</span></div>
+  <div><a href="https://www.paypal.me/MLehnen611" target="_blank" rel="noopener" data-i18n="donate">Support Every-Soft via PayPal</a> · MIT License</div>
+</footer>
+
+<script>
+"use strict";
+const I18N = {
+  en:{tagline:"Color Palettes – five colors that get along.",generate:"New palette",copyCss:"Copy as CSS variables",hint:"Press Space for a new palette. Lock colors you like, click HEX or RGB to copy.",saved:"Saved palettes",namePlaceholder:"Palette name (optional)",save:"Save palette",noSaved:"No saved palettes yet.",load:"Load",del:"Delete",export:"Export (JSON)",import:"Import (JSON)",free:"Free little tool by Every-Soft. No account, works offline, your data stays in your browser.",donate:"Support Every-Soft via PayPal",lock:"Lock color",unlock:"Unlock color",pick:"Pick a color",copied:"Copied: ",cssCopied:"CSS variables copied.",savedMsg:"Palette saved.",loadedMsg:"Palette loaded.",confirmDelete:"Really delete this palette?",invalidFile:"That file could not be imported.",imported:"Palettes imported.",palette:"Palette"},
+  de:{tagline:"Farbpaletten – fünf Farben, die sich vertragen.",generate:"Neue Palette",copyCss:"Als CSS-Variablen kopieren",hint:"Leertaste für eine neue Palette. Farben sperren, die dir gefallen, HEX oder RGB per Klick kopieren.",saved:"Gespeicherte Paletten",namePlaceholder:"Name der Palette (optional)",save:"Palette speichern",noSaved:"Noch keine gespeicherten Paletten.",load:"Laden",del:"Löschen",export:"Export (JSON)",import:"Import (JSON)",free:"Kostenloses kleines Tool von Every-Soft. Kein Konto, funktioniert offline, deine Daten bleiben in deinem Browser.",donate:"Every-Soft per PayPal unterstützen",lock:"Farbe sperren",unlock:"Farbe entsperren",pick:"Farbe wählen",copied:"Kopiert: ",cssCopied:"CSS-Variablen kopiert.",savedMsg:"Palette gespeichert.",loadedMsg:"Palette geladen.",confirmDelete:"Diese Palette wirklich löschen?",invalidFile:"Diese Datei konnte nicht importiert werden.",imported:"Paletten importiert.",palette:"Palette"},
+  es:{tagline:"Paletas de colores – cinco colores que se llevan bien.",generate:"Nueva paleta",copyCss:"Copiar como variables CSS",hint:"Pulsa Espacio para una nueva paleta. Bloquea los colores que te gusten, haz clic en HEX o RGB para copiar.",saved:"Paletas guardadas",namePlaceholder:"Nombre de la paleta (opcional)",save:"Guardar paleta",noSaved:"Aún no hay paletas guardadas.",load:"Cargar",del:"Borrar",export:"Exportar (JSON)",import:"Importar (JSON)",free:"Pequeña herramienta gratuita de Every-Soft. Sin cuenta, funciona sin conexión, tus datos quedan en tu navegador.",donate:"Apoyar a Every-Soft vía PayPal",lock:"Bloquear color",unlock:"Desbloquear color",pick:"Elegir un color",copied:"Copiado: ",cssCopied:"Variables CSS copiadas.",savedMsg:"Paleta guardada.",loadedMsg:"Paleta cargada.",confirmDelete:"¿Borrar realmente esta paleta?",invalidFile:"No se pudo importar ese archivo.",imported:"Paletas importadas.",palette:"Paleta"},
+  fr:{tagline:"Palettes de couleurs – cinq couleurs qui s'entendent bien.",generate:"Nouvelle palette",copyCss:"Copier en variables CSS",hint:"Espace pour une nouvelle palette. Verrouille les couleurs que tu aimes, clique sur HEX ou RGB pour copier.",saved:"Palettes enregistrées",namePlaceholder:"Nom de la palette (optionnel)",save:"Enregistrer la palette",noSaved:"Pas encore de palette enregistrée.",load:"Charger",del:"Supprimer",export:"Exporter (JSON)",import:"Importer (JSON)",free:"Petit outil gratuit d'Every-Soft. Sans compte, fonctionne hors ligne, tes données restent dans ton navigateur.",donate:"Soutenir Every-Soft via PayPal",lock:"Verrouiller la couleur",unlock:"Déverrouiller la couleur",pick:"Choisir une couleur",copied:"Copié : ",cssCopied:"Variables CSS copiées.",savedMsg:"Palette enregistrée.",loadedMsg:"Palette chargée.",confirmDelete:"Supprimer vraiment cette palette ?",invalidFile:"Ce fichier n'a pas pu être importé.",imported:"Palettes importées.",palette:"Palette"},
+  it:{tagline:"Palette di colori – cinque colori che vanno d'accordo.",generate:"Nuova palette",copyCss:"Copia come variabili CSS",hint:"Spazio per una nuova palette. Blocca i colori che ti piacciono, clicca HEX o RGB per copiarli.",saved:"Palette salvate",namePlaceholder:"Nome della palette (facoltativo)",save:"Salva palette",noSaved:"Ancora nessuna palette salvata.",load:"Carica",del:"Elimina",export:"Esporta (JSON)",import:"Importa (JSON)",free:"Piccolo strumento gratuito di Every-Soft. Nessun account, funziona offline, i tuoi dati restano nel browser.",donate:"Supporta Every-Soft via PayPal",lock:"Blocca colore",unlock:"Sblocca colore",pick:"Scegli un colore",copied:"Copiato: ",cssCopied:"Variabili CSS copiate.",savedMsg:"Palette salvata.",loadedMsg:"Palette caricata.",confirmDelete:"Eliminare davvero questa palette?",invalidFile:"Impossibile importare quel file.",imported:"Palette importate.",palette:"Palette"},
+  zh:{tagline:"配色板——五种和谐搭配的颜色。",generate:"新配色",copyCss:"复制为 CSS 变量",hint:"按空格键生成新配色。锁定你喜欢的颜色，点击 HEX 或 RGB 即可复制。",saved:"已保存的配色",namePlaceholder:"配色名称（可选）",save:"保存配色",noSaved:"还没有保存的配色。",load:"加载",del:"删除",export:"导出 (JSON)",import:"导入 (JSON)",free:"Every-Soft 的免费小工具。无需账号，可离线使用，数据只保存在你的浏览器中。",donate:"通过 PayPal 支持 Every-Soft",lock:"锁定颜色",unlock:"解锁颜色",pick:"选择颜色",copied:"已复制：",cssCopied:"CSS 变量已复制。",savedMsg:"配色已保存。",loadedMsg:"配色已加载。",confirmDelete:"真的要删除这个配色吗？",invalidFile:"无法导入该文件。",imported:"配色已导入。",palette:"配色"},
+  hi:{tagline:"रंग पैलेट – पाँच रंग जो आपस में मेल खाते हैं।",generate:"नया पैलेट",copyCss:"CSS वेरिएबल के रूप में कॉपी करें",hint:"नए पैलेट के लिए स्पेस दबाएँ। पसंद के रंग लॉक करें, कॉपी करने के लिए HEX या RGB पर क्लिक करें।",saved:"सहेजे गए पैलेट",namePlaceholder:"पैलेट का नाम (वैकल्पिक)",save:"पैलेट सहेजें",noSaved:"अभी कोई सहेजा गया पैलेट नहीं।",load:"लोड करें",del:"मिटाएँ",export:"निर्यात (JSON)",import:"आयात (JSON)",free:"Every-Soft का मुफ़्त छोटा टूल। कोई खाता नहीं, ऑफ़लाइन काम करता है, आपका डेटा आपके ब्राउज़र में रहता है।",donate:"PayPal से Every-Soft का समर्थन करें",lock:"रंग लॉक करें",unlock:"रंग अनलॉक करें",pick:"रंग चुनें",copied:"कॉपी हुआ: ",cssCopied:"CSS वेरिएबल कॉपी हो गए।",savedMsg:"पैलेट सहेजा गया।",loadedMsg:"पैलेट लोड हो गया।",confirmDelete:"क्या सच में यह पैलेट मिटा दें?",invalidFile:"वह फ़ाइल आयात नहीं हो सकी।",imported:"पैलेट आयात हो गए।",palette:"पैलेट"},
+  ru:{tagline:"Цветовые палитры – пять цветов, которые дружат.",generate:"Новая палитра",copyCss:"Копировать как CSS-переменные",hint:"Пробел – новая палитра. Закрепляйте понравившиеся цвета, кликайте HEX или RGB для копирования.",saved:"Сохранённые палитры",namePlaceholder:"Название палитры (необязательно)",save:"Сохранить палитру",noSaved:"Пока нет сохранённых палитр.",load:"Загрузить",del:"Удалить",export:"Экспорт (JSON)",import:"Импорт (JSON)",free:"Бесплатный маленький инструмент Every-Soft. Без аккаунта, работает офлайн, данные остаются в вашем браузере.",donate:"Поддержать Every-Soft через PayPal",lock:"Закрепить цвет",unlock:"Открепить цвет",pick:"Выбрать цвет",copied:"Скопировано: ",cssCopied:"CSS-переменные скопированы.",savedMsg:"Палитра сохранена.",loadedMsg:"Палитра загружена.",confirmDelete:"Действительно удалить эту палитру?",invalidFile:"Не удалось импортировать этот файл.",imported:"Палитры импортированы.",palette:"Палитра"}
+};
+const KEY = "mycolors-v1";
+const $ = id => document.getElementById(id);
+let store = load();
+
+function isHex(v){ return typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v); }
+function cleanColors(a){ return Array.isArray(a) && a.length === 5 && a.every(isHex) ? a.map(c => c.toUpperCase()) : null; }
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      if(s && typeof s === "object"){
+        const out = {lang:"en", palette:null, locked:[false,false,false,false,false], saved:[]};
+        if(I18N[s.lang]) out.lang = s.lang;
+        out.palette = cleanColors(s.palette);
+        if(Array.isArray(s.locked)) out.locked = [0,1,2,3,4].map(i => !!s.locked[i]);
+        if(Array.isArray(s.saved)) out.saved = s.saved.filter(p => p && cleanColors(p.colors)).map(p => ({
+          id: String(p.id || Date.now() + Math.random()),
+          name: String(p.name || "Palette").slice(0,60),
+          colors: cleanColors(p.colors),
+          at: String(p.at || "")
+        }));
+        return out;
+      }
+    }
+  }catch(e){}
+  return {lang:"en", palette:null, locked:[false,false,false,false,false], saved:[]};
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} }
+function t(k){ return (I18N[store.lang] || I18N.en)[k] || I18N.en[k] || k; }
+function msg(text){ $("msg").textContent = text; }
+
+/* --- color math --- */
+function hslToHex(h, s, l){
+  h = ((h % 360) + 360) % 360; s /= 100; l /= 100;
+  const c = (1 - Math.abs(2*l - 1)) * s;
+  const x = c * (1 - Math.abs(((h/60) % 2) - 1));
+  const m = l - c/2;
+  let r, g, b;
+  if(h < 60){ r=c; g=x; b=0; } else if(h < 120){ r=x; g=c; b=0; }
+  else if(h < 180){ r=0; g=c; b=x; } else if(h < 240){ r=0; g=x; b=c; }
+  else if(h < 300){ r=x; g=0; b=c; } else { r=c; g=0; b=x; }
+  const to = v => Math.round((v + m) * 255).toString(16).padStart(2,"0");
+  return ("#" + to(r) + to(g) + to(b)).toUpperCase();
+}
+function hexToRgb(hex){
+  return {r:parseInt(hex.slice(1,3),16), g:parseInt(hex.slice(3,5),16), b:parseInt(hex.slice(5,7),16)};
+}
+function hexToHue(hex){
+  const {r,g,b} = hexToRgb(hex);
+  const R=r/255, G=g/255, B=b/255;
+  const max=Math.max(R,G,B), min=Math.min(R,G,B), d=max-min;
+  if(!d) return Math.random()*360;
+  let h;
+  if(max===R) h=60*(((G-B)/d)%6); else if(max===G) h=60*((B-R)/d+2); else h=60*((R-G)/d+4);
+  return ((h%360)+360)%360;
+}
+function textOn(hex){
+  const {r,g,b} = hexToRgb(hex);
+  const lum = (0.299*r + 0.587*g + 0.114*b) / 255;
+  return lum > 0.6 ? "#101820" : "#FFFFFF";
+}
+function rnd(min, max){ return min + Math.random() * (max - min); }
+
+/* Harmonic HSL schemes: hue offsets + lightness pattern */
+const SCHEMES = [
+  {hues:[-40,-20,0,20,40],   lights:[38,52,62,48,34]},   // analogous
+  {hues:[0,0,180,180,30],    lights:[42,64,46,66,56]},   // complementary
+  {hues:[0,120,240,0,120],   lights:[50,52,50,68,34]},   // triadic
+  {hues:[0,150,210,0,150],   lights:[52,48,54,70,34]},   // split-complementary
+  {hues:[0,0,0,0,0],         lights:[24,38,52,68,84]},   // monochromatic
+  {hues:[0,90,180,270,0],    lights:[50,54,50,54,70]}    // tetradic
+];
+function generate(){
+  const lockedIdx = store.locked.findIndex(Boolean);
+  const base = (lockedIdx >= 0 && store.palette) ? hexToHue(store.palette[lockedIdx]) : Math.random()*360;
+  const scheme = SCHEMES[Math.floor(Math.random()*SCHEMES.length)];
+  const satBase = rnd(55, 82);
+  const fresh = scheme.hues.map((off, i) =>
+    hslToHex(base + off + rnd(-6,6), Math.min(92, Math.max(35, satBase + rnd(-14,14))), scheme.lights[i] + rnd(-5,5))
+  );
+  if(!store.palette) store.palette = fresh;
+  else store.palette = store.palette.map((c, i) => store.locked[i] ? c : fresh[i]);
+  save();
+  renderPalette();
+}
+
+/* --- rendering --- */
+function renderPalette(){
+  const wrap = $("palette");
+  wrap.innerHTML = "";
+  store.palette.forEach((hex, i) => {
+    const {r,g,b} = hexToRgb(hex);
+    const rgb = "rgb(" + r + ", " + g + ", " + b + ")";
+    const div = document.createElement("div");
+    div.className = "swatch" + (store.locked[i] ? " locked" : "");
+    div.style.background = hex;
+    div.style.color = textOn(hex);
+
+    const lockBtn = document.createElement("button");
+    lockBtn.className = "lock";
+    lockBtn.textContent = store.locked[i] ? "🔒" : "🔓";
+    lockBtn.title = store.locked[i] ? t("unlock") : t("lock");
+    lockBtn.setAttribute("aria-label", lockBtn.title);
+    lockBtn.addEventListener("click", () => { store.locked[i] = !store.locked[i]; save(); renderPalette(); });
+
+    const codes = document.createElement("div");
+    codes.className = "codes";
+    const hexBtn = document.createElement("button");
+    hexBtn.className = "code"; hexBtn.textContent = hex;
+    hexBtn.addEventListener("click", () => copyText(hex, t("copied") + hex));
+    const rgbBtn = document.createElement("button");
+    rgbBtn.className = "code rgb"; rgbBtn.textContent = rgb;
+    rgbBtn.addEventListener("click", () => copyText(rgb, t("copied") + rgb));
+    codes.append(hexBtn, rgbBtn);
+
+    const picker = document.createElement("input");
+    picker.type = "color"; picker.value = hex.toLowerCase();
+    picker.title = t("pick"); picker.setAttribute("aria-label", t("pick"));
+    picker.addEventListener("input", () => {
+      store.palette[i] = picker.value.toUpperCase();
+      save(); renderPalette();
+    });
+
+    div.append(lockBtn, codes, picker);
+    wrap.appendChild(div);
+  });
+}
+function renderSaved(){
+  const ul = $("savedList");
+  ul.innerHTML = "";
+  store.saved.slice().reverse().forEach(p => {
+    const li = document.createElement("li");
+    const strip = document.createElement("div");
+    strip.className = "strip";
+    p.colors.forEach(c => { const s = document.createElement("span"); s.style.background = c; s.title = c; strip.appendChild(s); });
+    const name = document.createElement("div");
+    name.className = "name";
+    name.textContent = p.name;
+    const small = document.createElement("small");
+    small.textContent = p.colors.join("  ");
+    name.appendChild(small);
+    const loadBtn = document.createElement("button");
+    loadBtn.textContent = t("load");
+    loadBtn.addEventListener("click", () => {
+      store.palette = p.colors.slice();
+      store.locked = [false,false,false,false,false];
+      save(); renderPalette(); msg(t("loadedMsg"));
+    });
+    const delBtn = document.createElement("button");
+    delBtn.className = "danger"; delBtn.textContent = t("del");
+    delBtn.addEventListener("click", () => {
+      if(!confirm(t("confirmDelete"))) return;
+      store.saved = store.saved.filter(x => x.id !== p.id);
+      save(); renderSaved();
+    });
+    li.append(strip, name, loadBtn, delBtn);
+    ul.appendChild(li);
+  });
+  $("savedEmpty").style.display = store.saved.length ? "none" : "block";
+}
+function applyLang(){
+  document.documentElement.lang = store.lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => el.placeholder = t(el.dataset.i18nPlaceholder));
+  $("lang").value = store.lang;
+  renderPalette();
+  renderSaved();
+}
+
+/* --- clipboard (with fallback for file://) --- */
+async function copyText(text, okMsg){
+  try{
+    await navigator.clipboard.writeText(text);
+    msg(okMsg);
+  }catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); msg(okMsg); }catch(err){ msg(text); }
+    ta.remove();
+  }
+}
+
+/* --- events --- */
+$("lang").addEventListener("change", e => { store.lang = e.target.value; save(); applyLang(); });
+$("generateBtn").addEventListener("click", () => { generate(); msg(""); });
+$("cssBtn").addEventListener("click", () => {
+  const css = ":root {\n" + store.palette.map((c,i) => "  --color-" + (i+1) + ": " + c + ";").join("\n") + "\n}";
+  copyText(css, t("cssCopied"));
+});
+$("saveBtn").addEventListener("click", () => {
+  const name = $("paletteName").value.trim() || (t("palette") + " " + (store.saved.length + 1));
+  store.saved.push({id:String(Date.now()), name:name.slice(0,60), colors:store.palette.slice(), at:new Date().toISOString()});
+  $("paletteName").value = "";
+  save(); renderSaved(); msg(t("savedMsg"));
+});
+document.addEventListener("keydown", e => {
+  if(e.code !== "Space" && e.key !== " ") return;
+  const el = document.activeElement;
+  const tag = el ? el.tagName : "";
+  if(tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+  e.preventDefault();
+  generate(); msg("");
+});
+$("exportBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(store, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "mycolors.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+$("importBtn").addEventListener("click", () => $("importFile").click());
+$("importFile").addEventListener("change", e => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if(!file) return;
+  file.text().then(text => {
+    try{
+      const s = JSON.parse(text);
+      const palette = cleanColors(s.palette);
+      const saved = Array.isArray(s.saved) ? s.saved.filter(p => p && cleanColors(p.colors)) : null;
+      if(!palette && !saved) throw new Error("bad file");
+      if(I18N[s.lang]) store.lang = s.lang;
+      if(palette) store.palette = palette;
+      if(Array.isArray(s.locked)) store.locked = [0,1,2,3,4].map(i => !!s.locked[i]);
+      if(saved) store.saved = saved.map(p => ({
+        id:String(p.id || Date.now() + Math.random()),
+        name:String(p.name || "Palette").slice(0,60),
+        colors:cleanColors(p.colors),
+        at:String(p.at || "")
+      }));
+      save(); applyLang(); msg(t("imported"));
+    }catch(err){ msg(t("invalidFile")); }
+  }).catch(() => msg(t("invalidFile")));
+});
+
+/* --- start --- */
+if(!store.palette) generate();
+applyLang();
+</script>
+</body>
+</html>
